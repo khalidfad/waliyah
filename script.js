@@ -1,0 +1,308 @@
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const birthday = new Date(2026, 11, 29, 0, 0, 0);
+let surprisesUnlocked = false;
+
+function unlockBirthdaySurprises() {
+  if (surprisesUnlocked || Date.now() < birthday.getTime()) return;
+  surprisesUnlocked = true;
+
+  document.querySelectorAll("[data-birthday-lock]").forEach(panel => {
+    panel.hidden = true;
+  });
+  document.querySelectorAll("[data-birthday-unlock]").forEach(surprise => {
+    surprise.hidden = false;
+  });
+  $("letter-cta").textContent = "Open your birthday letter";
+  $("unlock-announcement").hidden = false;
+}
+
+function updateCountdown() {
+  const remaining = Math.max(0, birthday.getTime() - Date.now());
+  const seconds = Math.ceil(remaining / 1000);
+  const values = {
+    days: Math.floor(seconds / 86400),
+    hours: Math.floor(seconds / 3600) % 24,
+    minutes: Math.floor(seconds / 60) % 60,
+    seconds: seconds % 60
+  };
+  for (const [id, value] of Object.entries(values)) {
+    $(id).textContent = String(value).padStart(2, "0");
+  }
+  if (remaining === 0) {
+    $("countdown-caption").textContent = "Chapter 34 is here! Happy birthday, Wally.";
+    $("countdown").hidden = true;
+    unlockBirthdaySurprises();
+    return false;
+  }
+  return true;
+}
+if (updateCountdown()) {
+  const timer = setInterval(() => {
+    if (!updateCountdown()) clearInterval(timer);
+  }, 1000);
+}
+
+const canvas = $("confetti");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let frame = 0;
+const colors = ["#a83f54", "#c3a16b", "#e9b1bb", "#50775a", "#f7e7ce"];
+
+function confetti(count = 95, origin = { x: innerWidth / 2, y: innerHeight * .4 }) {
+  if (reducedMotion.matches || !ctx) return;
+  const width = innerWidth;
+  const height = innerHeight;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 4 + Math.random() * 10;
+    particles.push({
+      x: origin.x, y: origin.y,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4,
+      size: 4 + Math.random() * 6, rotation: Math.random() * 6,
+      spin: (Math.random() - .5) * .25,
+      color: colors[i % colors.length], life: 170
+    });
+  }
+  if (!frame) frame = requestAnimationFrame(drawConfetti);
+}
+
+function drawConfetti() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy;
+    p.vy += .13; p.vx *= .992; p.rotation += p.spin; p.life--;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = Math.min(1, p.life / 40);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * .55);
+    ctx.restore();
+  }
+  particles = particles.filter(p => p.life > 0 && p.y < innerHeight + 30);
+  frame = particles.length ? requestAnimationFrame(drawConfetti) : 0;
+}
+
+let soundEnabled = false;
+let audioContext;
+function playChime() {
+  if (!soundEnabled || !audioContext) return;
+  const start = audioContext.currentTime;
+  [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const time = start + i * .12;
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(.001, time);
+    gain.gain.exponentialRampToValueAtTime(.075, time + .035);
+    gain.gain.exponentialRampToValueAtTime(.001, time + .55);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start(time);
+    oscillator.stop(time + .6);
+  });
+}
+
+$("sound-button").addEventListener("click", async () => {
+  if (soundEnabled) {
+    soundEnabled = false;
+  } else {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) {
+      $("sound-label").textContent = "Sound unavailable";
+      return;
+    }
+    try {
+      audioContext ||= new Audio();
+      await audioContext.resume();
+      soundEnabled = true;
+      playChime();
+    } catch {
+      $("sound-label").textContent = "Sound unavailable";
+      return;
+    }
+  }
+  $("sound-button").setAttribute("aria-pressed", String(soundEnabled));
+  $("sound-label").textContent = soundEnabled ? "Sound on" : "Sound off";
+});
+
+$("celebrate").addEventListener("click", () => {
+  confetti(150);
+  playChime();
+});
+
+const envelope = $("envelope");
+const letter = $("birthday-letter");
+envelope.addEventListener("click", () => {
+  if (!surprisesUnlocked) return;
+  envelope.setAttribute("aria-expanded", "true");
+  envelope.hidden = true;
+  letter.hidden = false;
+  letter.focus({ preventScroll: true });
+  confetti(40);
+  playChime();
+});
+$("close-letter").addEventListener("click", () => {
+  if (!surprisesUnlocked) return;
+  letter.hidden = true;
+  envelope.hidden = false;
+  envelope.setAttribute("aria-expanded", "false");
+  envelope.focus({ preventScroll: true });
+});
+
+const memories = [
+  { image: "birthday-2022.webp", title: "A day in the sunshine", date: "29 DEC 2022", alt: "Waliyah outdoors in a bright pink headscarf and black dress" },
+  { image: "birthday-2023.webp", title: "Pretty in pink", date: "30 DEC 2023", alt: "Waliyah smiling in a pink outfit and red headscarf" },
+  { image: "dec-2024.jpg", title: "Timeless elegance", date: "8 DEC 2024", alt: "Black and white portrait of Waliyah in a patterned dress" },
+  { image: "birthday-2024.jpg", title: "A little blue serenity", date: "29 DEC 2024", alt: "Waliyah smiling in a blue dress and headscarf" },
+  { image: "birthday-2025.jpg", title: "A beautiful chapter", date: "29 DEC 2025", alt: "Waliyah in a copper dress and green headscarf" },
+  { image: "oct-2026.jpg", title: "That lovely smile", date: "24 OCT 2026", alt: "Close-up portrait of Waliyah in a coral headscarf" },
+  { image: "nov-2026.jpg", title: "In full bloom", date: "30 NOV 2026", alt: "Waliyah wearing an elegant pink and purple outfit" }
+];
+const grid = $("memory-grid");
+const dialog = $("photo-dialog");
+let activePhoto = 0;
+let lastPhotoButton;
+const galleryMemories = memories.slice(0, 6);
+
+galleryMemories.forEach((memory, index) => {
+  const button = document.createElement("button");
+  button.className = "memory-card";
+  button.type = "button";
+  button.innerHTML = `<div class="memory-image"><img src="assets/${memory.image}" alt="${memory.alt}" loading="lazy" decoding="async"></div><div class="memory-caption"><strong>${memory.title}</strong><span>${memory.date}</span></div>`;
+  button.addEventListener("click", () => openPhoto(index, button));
+  grid.append(button);
+});
+document.querySelector(".portrait").addEventListener("click", () => openPhoto(6, document.querySelector(".portrait")));
+const portrait = document.querySelector(".portrait");
+portrait.setAttribute("tabindex", "0");
+portrait.setAttribute("role", "button");
+portrait.setAttribute("aria-label", "View Waliyah's portrait");
+portrait.style.cursor = "pointer";
+portrait.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    openPhoto(6, portrait);
+  }
+});
+
+function showPhoto(index) {
+  activePhoto = (index + memories.length) % memories.length;
+  const memory = memories[activePhoto];
+  $("dialog-image").src = "assets/" + memory.image;
+  $("dialog-image").alt = memory.alt;
+  $("dialog-caption").textContent = `${memory.title} · ${memory.date} · ${activePhoto + 1} / ${memories.length}`;
+}
+function openPhoto(index, trigger) {
+  lastPhotoButton = trigger;
+  showPhoto(index);
+  dialog.showModal();
+  $("dialog-close").focus();
+}
+$("dialog-close").addEventListener("click", () => dialog.close());
+$("photo-prev").addEventListener("click", () => showPhoto(activePhoto - 1));
+$("photo-next").addEventListener("click", () => showPhoto(activePhoto + 1));
+dialog.addEventListener("close", () => lastPhotoButton?.focus({ preventScroll: true }));
+dialog.addEventListener("click", event => {
+  if (event.target === dialog) dialog.close();
+});
+dialog.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") showPhoto(activePhoto - 1);
+  if (event.key === "ArrowRight") showPhoto(activePhoto + 1);
+});
+let touchStart = 0;
+dialog.addEventListener("touchstart", event => { touchStart = event.changedTouches[0].clientX; }, { passive: true });
+dialog.addEventListener("touchend", event => {
+  const distance = event.changedTouches[0].clientX - touchStart;
+  if (Math.abs(distance) > 50) showPhoto(activePhoto + (distance > 0 ? -1 : 1));
+}, { passive: true });
+
+const wishes = [
+  "May your heart always find peace.", "May Allah grant you barakah in every day.",
+  "May your quiet prayers be answered beautifully.", "May good health walk beside you.",
+  "May your laughter fill more rooms.", "May your writing find the hearts that need it.",
+  "May you find time for the things you love.", "May you be surrounded by sincere friendship.",
+  "May every difficulty lead to ease.", "May you always have reasons to be grateful.",
+  "May your mornings feel gentle.", "May you discover beauty in ordinary things.",
+  "May your courage be rewarded.", "May new doors open at the right time.",
+  "May your dreams feel closer each year.", "May your kindness return to you tenfold.",
+  "May you feel loved in a thousand little ways.", "May your home be filled with serenity.",
+  "May your faith deepen and comfort you.", "May unexpected goodness find you.",
+  "May your boundaries protect your peace.", "May you travel to places that inspire you.",
+  "May you give yourself permission to rest.", "May your mind stay curious and free.",
+  "May your words bring light to someone’s day.", "May your friendships deepen beautifully.",
+  "May your creativity flourish.", "May you celebrate every small victory.",
+  "May you find joy in the journey of becoming.", "May Allah guide and protect you always.",
+  "May your future hold beautiful surprises.", "May you be proud of how far you’ve come.",
+  "May you keep finding reasons to smile again.", "May chapter 34 be your most beautiful yet."
+];
+let remainingWishes = [...wishes.keys()];
+const wishCard = document.querySelector(".wish-card");
+
+function drawWish() {
+  if (!surprisesUnlocked || remainingWishes.length === 0) return;
+  const position = Math.floor(Math.random() * remainingWishes.length);
+  const [index] = remainingWishes.splice(position, 1);
+  const discovered = wishes.length - remainingWishes.length;
+  $("wish-number").textContent = `WISH ${String(discovered).padStart(2, "0")} OF 34`;
+  $("wish-text").textContent = wishes[index];
+  $("wish-progress").textContent = `${discovered} of 34 wishes discovered`;
+  wishCard.classList.remove("pop");
+  void wishCard.offsetWidth;
+  wishCard.classList.add("pop");
+  playChime();
+
+  if (remainingWishes.length === 0) {
+    $("draw-wish").disabled = true;
+    $("draw-wish").textContent = "All 34 wishes found!";
+    $("jar-button").disabled = true;
+    $("reset-wishes").hidden = false;
+    confetti(120);
+  }
+}
+$("draw-wish").addEventListener("click", drawWish);
+$("jar-button").addEventListener("click", drawWish);
+$("reset-wishes").addEventListener("click", () => {
+  if (!surprisesUnlocked) return;
+  remainingWishes = [...wishes.keys()];
+  $("wish-number").textContent = "A LITTLE JOY, JUST FOR YOU";
+  $("wish-text").textContent = "Good things are waiting to be found.";
+  $("wish-progress").textContent = "0 of 34 wishes discovered";
+  $("draw-wish").disabled = false;
+  $("draw-wish").innerHTML = 'Pick a wish <span aria-hidden="true">✳</span>';
+  $("jar-button").disabled = false;
+  $("reset-wishes").hidden = true;
+  $("draw-wish").focus();
+});
+
+$("blow-candles").addEventListener("click", () => {
+  if (!surprisesUnlocked) return;
+  $("cake-art").classList.add("out");
+  $("cake-message").textContent = "Ameen! May your beautiful wish find its way to you.";
+  $("blow-candles").hidden = true;
+  $("relight-candles").hidden = false;
+  $("relight-candles").focus({ preventScroll: true });
+  confetti(180);
+  playChime();
+});
+$("relight-candles").addEventListener("click", () => {
+  if (!surprisesUnlocked) return;
+  $("cake-art").classList.remove("out");
+  $("cake-message").textContent = "Close your eyes, make a quiet dua, then blow out your candles.";
+  $("blow-candles").hidden = false;
+  $("relight-candles").hidden = true;
+  $("blow-candles").focus({ preventScroll: true });
+});
+
+// A suspended phone tab can refresh the countdown immediately when revisited.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !surprisesUnlocked) updateCountdown();
+});

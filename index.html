@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#262a23">
+  <meta name="description" content="A little birthday universe celebrating Waliyah's 34th chapter.">
+  <title>Happy 34th Birthday, Wally! ✦</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <header class="site-header" id="top">
+    <a class="brand" href="#top" aria-label="Wally, back to top"><span class="brand-mark">✳</span> Wally<span class="brand-dot">.</span></a>
+    <nav aria-label="Birthday chapters">
+      <a href="#letter">The letter</a>
+      <a href="#memories">Memories</a>
+      <a href="#wishes">34 wishes</a>
+    </nav>
+    <button class="small-button" id="sound-button" type="button" aria-pressed="false"><span aria-hidden="true">♫</span><span id="sound-label">Sound off</span></button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="tiny-star">✦</span> 29 DECEMBER 2026 <span class="eyebrow-rule"></span> A DAY FOR YOU</div>
+        <h1 id="hero-title">Happy birthday,<br><em>Waliyah.</em></h1>
+        <p class="hero-description">Here’s to 34 years of becoming, discovering the beautiful little things, and finding joy in every turn of the labyrinth.</p>
+        <div class="hero-actions">
+          <a href="#letter" class="button primary"><span id="letter-cta">Discover your surprise</span> <span aria-hidden="true">↗</span></a>
+          <button class="text-button" id="celebrate" type="button">A little magic <span aria-hidden="true">✧</span></button>
+        </div>
+        <div class="countdown-block" aria-label="Birthday countdown">
+          <p class="countdown-caption" id="countdown-caption"><span class="live-dot"></span> Birthday surprises unlock at midnight</p>
+          <p class="unlock-announcement" id="unlock-announcement" role="status" hidden>Your surprises are ready! ✦</p>
+          <div class="countdown" id="countdown">
+            <div><strong id="days">00</strong><span>Days</span></div>
+            <div><strong id="hours">00</strong><span>Hours</span></div>
+            <div><strong id="minutes">00</strong><span>Minutes</span></div>
+            <div><strong id="seconds">00</strong><span>Seconds</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="portrait">
+          <img src="assets/nov-2026.jpg" alt="Waliyah in an elegant pink and purple outfit" width="1440" height="1920" fetchpriority="high">
+          <div class="portrait-frame" aria-hidden="true"></div>
+          <span class="portrait-note">In full bloom.</span>
+        </div>
+        <span class="hero-sparkle" aria-hidden="true">✧</span>
+        <div class="age-stamp" aria-label="Chapter 34"><span>CHAPTER</span><strong>34</strong><span>ALHAMDULILLAH</span></div>
+        <div class="image-caption"><span>THE BIRTHDAY GIRL</span><span>07 / 07</span></div>
+      </div>
+    </section>
+    <div class="ribbon" aria-hidden="true"><span>more life.</span> ✳ <span>more love.</span> ✳ <span>more laughter.</span> ✳ <span>more little joys.</span> ✳ <span>more life.</span> ✳ <span>more love.</span> ✳ <span>more laughter.</span> ✳ <span>more little joys.</span></div>
+
+    <section id="letter" class="section letter-section">
+      <div class="section-intro">
+        <p class="eyebrow">01 <span></span> SEALED WITH LOVE</p>
+        <h2>For the girl who<br>keeps <em>becoming.</em></h2>
+        <p>Some things deserve to be written down. This one's for you.</p>
+      </div>
+      <div class="letter-wrap">
+        <div class="locked-surprise" data-birthday-lock>
+          <span class="lock-medallion" aria-hidden="true"><span class="lock-icon"></span></span>
+          <span class="locked-label">SEALED UNTIL 29 DECEMBER</span>
+          <h3>A letter awaits you.</h3>
+          <p>Come back when your birthday begins to break the seal.</p>
+        </div>
+        <button class="envelope" id="envelope" aria-controls="birthday-letter" aria-expanded="false" type="button" data-birthday-unlock hidden>
+          <span class="envelope-back"></span><span class="envelope-letter"><span>To Wally,</span><i>with love.</i></span>
+          <span class="envelope-front"></span><span class="envelope-flap"></span><span class="seal">W</span>
+          <span class="envelope-instruction">Tap to open <span aria-hidden="true">↗</span></span>
+        </button>
+        <article id="birthday-letter" class="letter-paper" hidden tabindex="-1">
+          <span class="letter-date">DECEMBER 29, 2026</span><h3>Dear Wally,</h3>
+          <p>Happy 34th birthday! I hope today reminds you how worthy you are of being celebrated, exactly as you are and in every version of yourself you are yet to meet.</p>
+          <p>Your willingness to pause, reflect and put the complexities of life into words is something to be treasured. May your own jar of little things overflow with quiet happiness, unexpected kindness and reasons to smile again.</p>
+          <p>May Allah bless this new chapter with barakah, ease, good health, answered duas and a heart that feels at home. May you grow at your own pace, find beauty in the ordinary and always make room for the things that make you feel alive.</p>
+          <p>Here’s to you, Waliyah. To thirty-four and all the wonderful pages still unwritten.</p>
+          <p class="signature">With warmest birthday wishes, <br>♥</p>
+          <button class="text-button" type="button" id="close-letter">Fold the letter <span aria-hidden="true">↙</span></button>
+        </article>
+      </div>
+    </section>
+
+    <section id="memories" class="section memories-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 <span></span> THE PHOTO ALBUM</p><h2>Every year, <em>more you.</em></h2></div>
+        <p>A few moments from the wonderful journey so far. Tap any photo to see it up close.</p>
+      </div>
+      <div class="memory-grid" id="memory-grid"></div>
+      <div class="gallery-footer"><a href="https://www.instagram.com/waliyahhhhhhhhh/" target="_blank" rel="noopener noreferrer" class="text-button">More moments on Instagram ↗</a><span>THE GOOD OLD DAYS, AND THE GOOD NEW ONES.</span></div>
+    </section>
+
+    <section id="wishes" class="section wishes-section">
+      <div class="wish-intro">
+        <p class="eyebrow">03 <span></span> THE LITTLE THINGS</p>
+        <h2>A jar of<br><em>34 little wishes.</em></h2>
+        <p>Inspired by your own jar of little things. A wish for every year you’ve been here, and a little joy for the days ahead.</p>
+        <button id="draw-wish" class="button primary" type="button" data-birthday-unlock hidden>Pick a wish <span aria-hidden="true">✳</span></button>
+        <p class="wish-progress" id="wish-progress" data-birthday-unlock hidden>0 of 34 wishes discovered</p>
+        <button id="reset-wishes" class="text-button" type="button" hidden>Fill the jar again ↻</button>
+      </div>
+      <div class="locked-surprise wish-lock" data-birthday-lock>
+        <span class="lock-medallion" aria-hidden="true"><span class="lock-icon"></span></span>
+        <span class="locked-label">UNLOCKS 29 DECEMBER</span>
+        <h3>34 wishes. One special day.</h3>
+        <p>Every little wish is waiting for the moment you turn 34.</p>
+      </div>
+      <div class="wish-visual" data-birthday-unlock hidden>
+        <div class="wish-card" aria-live="polite">
+          <span class="wish-card-top" id="wish-number">A LITTLE JOY, JUST FOR YOU</span>
+          <span class="wish-quote" aria-hidden="true">“</span>
+          <p id="wish-text">Good things are waiting to be found.</p>
+          <span aria-hidden="true">✦</span>
+        </div>
+        <button class="jar" id="jar-button" type="button" aria-label="Pick a wish from the jar"><span class="jar-lid"></span><span class="jar-glass"><span class="paper-slip slip-one">✧</span><span class="paper-slip slip-two">♡</span><span class="paper-slip slip-three">✦</span><span class="paper-slip slip-four">☀</span><span class="jar-label">For<br>Wally</span></span></button>
+      </div>
+    </section>
+
+    <section class="section writing-section">
+      <p class="eyebrow">04 <span></span> HER WORLD OF WORDS</p>
+      <h2>Exploring the <em>Labyrinth.</em></h2>
+      <p>A little corner of the internet where Wally reflects on life, identity and the quiet things that matter.</p>
+      <div class="reading-grid">
+        <a class="reading-card" href="https://waliyahuzamot.substack.com/p/the-quiet-erosion-of-self" target="_blank" rel="noopener noreferrer"><span>REFLECTION</span><strong>The Quiet Erosion of Self</strong><span class="reading-arrow">↗</span></a>
+        <a class="reading-card" href="https://waliyahuzamot.substack.com/p/the-little-things-of-life" target="_blank" rel="noopener noreferrer"><span>LITTLE JOYS</span><strong>My jar of little things</strong><span class="reading-arrow">↗</span></a>
+        <a class="reading-card" href="https://waliyahuzamot.substack.com/p/again-i-smiled" target="_blank" rel="noopener noreferrer"><span>POETRY & REFLECTION</span><strong>Again, I Smiled</strong><span class="reading-arrow">↗</span></a>
+      </div>
+      <a class="text-button" href="https://waliyahuzamot.substack.com/" target="_blank" rel="noopener noreferrer">Visit Wally’s Substack ↗</a>
+    </section>
+
+    <section class="finale" id="cake">
+      <div class="finale-stars" aria-hidden="true">✦　✧　✦</div>
+      <p class="eyebrow">05 <span></span> ONE LAST THING</p>
+      <h2>Make a <em>birthday wish.</em></h2>
+      <div class="locked-surprise finale-lock" data-birthday-lock>
+        <span class="lock-medallion" aria-hidden="true"><span class="lock-icon"></span></span>
+        <span class="locked-label">UNLOCKS 29 DECEMBER</span>
+        <h3>Your candles are waiting.</h3>
+        <p>Save this little moment of magic for your birthday.</p>
+      </div>
+      <div data-birthday-unlock hidden>
+      <p id="cake-message" aria-live="polite">Close your eyes, make a quiet dua, then blow out your candles.</p>
+      <div class="cake" id="cake-art" aria-hidden="true">
+        <div class="cake-candles"><span class="candle">3<i></i></span><span class="candle">4<i></i></span></div>
+        <div class="cake-top"><span>♡</span><span>♡</span><span>♡</span></div><div class="cake-bottom"><span>Happy birthday, Wally</span></div><div class="cake-plate"></div>
+      </div>
+      <button id="blow-candles" class="button light" type="button">Blow out the candles <span aria-hidden="true">✧</span></button>
+      <button id="relight-candles" class="text-button finale-reset" type="button" hidden>Light them again ↻</button>
+      <p class="finale-signature">May 34 be beautiful, Waliyah.</p>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#top"><span class="brand-mark">✳</span> Wally.</a><span>Made with love for December 29, 2026.</span><a href="#top" class="text-button">Back to top ↑</a></footer>
+
+  <dialog id="photo-dialog" class="photo-dialog" aria-label="Photo album">
+    <button class="dialog-close" id="dialog-close" type="button" aria-label="Close photo">×</button>
+    <button id="photo-prev" class="photo-arrow" type="button" aria-label="Previous photo">‹</button>
+    <figure><img id="dialog-image" alt=""><figcaption id="dialog-caption"></figcaption></figure>
+    <button id="photo-next" class="photo-arrow" type="button" aria-label="Next photo">›</button>
+  </dialog>
+</body>
+</html>
