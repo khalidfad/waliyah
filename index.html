@@ -18,6 +18,7 @@
   <header class="site-header" id="top">
     <a class="brand" href="#top" aria-label="Wally, back to top"><span class="brand-mark">✳</span> Wally<span class="brand-dot">.</span></a>
     <nav aria-label="Birthday chapters">
+      <a href="#today">Today</a>
       <a href="#letter">The letter</a>
       <a href="#memories">Memories</a>
       <a href="#wishes">34 wishes</a>
@@ -28,11 +29,11 @@
   <main>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="tiny-star">✦</span> 29 DECEMBER 2026 <span class="eyebrow-rule"></span> A DAY FOR YOU</div>
-        <h1 id="hero-title">Happy birthday,<br><em>Waliyah.</em></h1>
-        <p class="hero-description">Here’s to 34 years of becoming, discovering the beautiful little things, and finding joy in every turn of the labyrinth.</p>
+        <div class="eyebrow"><span class="tiny-star">✦</span> <span class="hero-date" id="hero-date">22 DECEMBER 2026</span> <span class="eyebrow-rule"></span> <span class="hero-theme" id="hero-theme">THE FIRST TURN</span></div>
+        <h1 id="hero-title"><span id="hero-heading">Something lovely</span><br><em id="hero-emphasis">is coming.</em></h1>
+        <p class="hero-description" id="hero-description">Seven days, seven little surprises, and a celebration waiting at the end. Follow a new turn of the labyrinth every day, Wally.</p>
         <div class="hero-actions">
-          <a href="#letter" class="button primary"><span id="letter-cta">Discover your surprise</span> <span aria-hidden="true">↗</span></a>
+          <a href="#today" class="button primary" id="hero-cta"><span id="letter-cta">Open today’s surprise</span> <span aria-hidden="true">↗</span></a>
           <button class="text-button" id="celebrate" type="button">A little magic <span aria-hidden="true">✧</span></button>
         </div>
         <div class="countdown-block" aria-label="Birthday countdown">
@@ -49,16 +50,34 @@
       <div class="hero-visual">
         <div class="portrait-orbit" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span></div>
         <div class="portrait">
-          <img src="assets/nov-2026.jpg" alt="Waliyah in an elegant pink and purple outfit" width="1440" height="1920" fetchpriority="high">
+          <img id="hero-image" src="assets/nov-2026.jpg" alt="Waliyah in an elegant pink and purple outfit" width="1440" height="1920" fetchpriority="high">
           <div class="portrait-frame" aria-hidden="true"></div>
-          <span class="portrait-note">In full bloom.</span>
+          <span class="portrait-note" id="portrait-note">In full bloom.</span>
         </div>
         <span class="hero-sparkle" aria-hidden="true">✧</span>
         <div class="age-stamp" aria-label="Chapter 34"><span>CHAPTER</span><strong>34</strong><span>ALHAMDULILLAH</span></div>
-        <div class="image-caption"><span>THE BIRTHDAY GIRL</span><span>07 / 07</span></div>
+        <div class="image-caption"><span id="portrait-caption">THE BIRTHDAY GIRL</span><span id="chapter-caption">01 / 08</span></div>
       </div>
     </section>
     <div class="ribbon" aria-hidden="true"><div class="ribbon-track"><div><span>more life.</span> ✳ <span>more love.</span> ✳ <span>more laughter.</span> ✳ <span>more little joys.</span> ✳<span>more life.</span> ✳ <span>more love.</span> ✳ <span>more laughter.</span> ✳ <span>more little joys.</span> ✳</div><div><span>more life.</span> ✳ <span>more love.</span> ✳ <span>more laughter.</span> ✳ <span>more little joys.</span> ✳<span>more life.</span> ✳ <span>more love.</span> ✳ <span>more laughter.</span> ✳ <span>more little joys.</span> ✳</div></div></div>
+
+    <section class="section daily-section" id="today" aria-labelledby="daily-title">
+      <div class="daily-intro">
+        <p class="eyebrow"><span class="tiny-star">✦</span> <span id="daily-kicker">22 DECEMBER · THE FIRST TURN</span></p>
+        <h2 id="daily-title">A little mystery.</h2>
+        <p id="daily-prompt">Every great story begins somewhere. There’s a tiny surprise waiting behind this door.</p>
+        <ol class="day-trail" id="day-trail" aria-label="Birthday countdown chapters"></ol>
+        <p class="next-chapter" id="next-chapter">A new chapter arrives tomorrow at midnight.</p>
+        <div class="next-chapter-timer" id="next-chapter-timer"><span class="live-dot" aria-hidden="true"></span><span>Next chapter in</span><strong id="next-chapter-clock">--:--:--</strong></div>
+      </div>
+      <div class="daily-gift" id="daily-gift">
+        <span class="daily-gift-symbol" id="daily-symbol" aria-hidden="true">✦</span>
+        <p class="daily-gift-label" id="daily-label">TODAY’S LITTLE SURPRISE</p>
+        <h3 id="daily-card-title">What’s waiting inside?</h3>
+        <p id="daily-answer" tabindex="-1" hidden></p>
+        <button type="button" class="button primary" id="daily-reveal" aria-expanded="false" aria-controls="daily-answer">Reveal today’s surprise <span aria-hidden="true">✧</span></button>
+      </div>
+    </section>
 
     <section id="letter" class="section letter-section">
       <div class="section-intro">
