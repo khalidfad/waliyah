@@ -29,7 +29,14 @@ function updateCountdown() {
     seconds: seconds % 60
   };
   for (const [id, value] of Object.entries(values)) {
-    $(id).textContent = String(value).padStart(2, "0");
+    const digit = $(id);
+    const text = String(value).padStart(2, "0");
+    if (digit.textContent !== text) {
+      digit.textContent = text;
+      if (!reducedMotion.matches && digit.animate) {
+        digit.animate([{ opacity: .4, transform: "translateY(5px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 300, easing: "ease-out" });
+      }
+    }
   }
   if (remaining === 0) {
     $("countdown-caption").textContent = "Chapter 34 is here! Happy birthday, Wally.";
@@ -117,7 +124,7 @@ $("sound-button").addEventListener("click", async () => {
   } else {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) {
-      $("sound-label").textContent = "Sound unavailable";
+      $("sound-label").textContent = "Chimes unavailable";
       return;
     }
     try {
@@ -126,12 +133,12 @@ $("sound-button").addEventListener("click", async () => {
       soundEnabled = true;
       playChime();
     } catch {
-      $("sound-label").textContent = "Sound unavailable";
+      $("sound-label").textContent = "Chimes unavailable";
       return;
     }
   }
   $("sound-button").setAttribute("aria-pressed", String(soundEnabled));
-  $("sound-label").textContent = soundEnabled ? "Sound on" : "Sound off";
+  $("sound-label").textContent = soundEnabled ? "Chimes on" : "Chimes off";
 });
 
 $("celebrate").addEventListener("click", () => {
@@ -142,13 +149,19 @@ $("celebrate").addEventListener("click", () => {
 const envelope = $("envelope");
 const letter = $("birthday-letter");
 envelope.addEventListener("click", () => {
-  if (!surprisesUnlocked) return;
+  if (!surprisesUnlocked || envelope.classList.contains("opening")) return;
   envelope.setAttribute("aria-expanded", "true");
-  envelope.hidden = true;
-  letter.hidden = false;
-  letter.focus({ preventScroll: true });
-  confetti(40);
+  envelope.classList.add("opening");
   playChime();
+  const revealLetter = () => {
+    envelope.hidden = true;
+    envelope.classList.remove("opening");
+    letter.hidden = false;
+    letter.focus({ preventScroll: true });
+    confetti(40);
+  };
+  if (reducedMotion.matches) revealLetter();
+  else setTimeout(revealLetter, 650);
 });
 $("close-letter").addEventListener("click", () => {
   if (!surprisesUnlocked) return;
@@ -199,6 +212,9 @@ function showPhoto(index) {
   const memory = memories[activePhoto];
   $("dialog-image").src = "assets/" + memory.image;
   $("dialog-image").alt = memory.alt;
+  if (!reducedMotion.matches && $("dialog-image").animate) {
+    $("dialog-image").animate([{ opacity: .35, transform: "scale(.97)" }, { opacity: 1, transform: "scale(1)" }], { duration: 350, easing: "ease-out" });
+  }
   $("dialog-caption").textContent = `${memory.title} · ${memory.date} · ${activePhoto + 1} / ${memories.length}`;
 }
 function openPhoto(index, trigger) {
@@ -306,3 +322,64 @@ $("relight-candles").addEventListener("click", () => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !surprisesUnlocked) updateCountdown();
 });
+
+// The official lyric video stays in a small on-page player while visitors scroll.
+const musicButton = $("music-button");
+const musicPanel = $("music-panel");
+const musicVideo = $("music-video");
+
+function closeMusic() {
+  musicVideo.replaceChildren();
+  musicPanel.hidden = true;
+  musicButton.setAttribute("aria-expanded", "false");
+  $("music-label").textContent = "Play Labyrinth";
+}
+
+musicButton.addEventListener("click", () => {
+  if (!musicPanel.hidden) {
+    closeMusic();
+    return;
+  }
+  const player = document.createElement("iframe");
+  player.title = "Taylor Swift – Labyrinth (official lyric video)";
+  player.src = "https://www.youtube-nocookie.com/embed/xTXsKMXUi7w?autoplay=1&playsinline=1&rel=0";
+  player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  player.allowFullscreen = true;
+  player.referrerPolicy = "strict-origin-when-cross-origin";
+  musicVideo.append(player);
+  musicPanel.hidden = false;
+  musicButton.setAttribute("aria-expanded", "true");
+  $("music-label").textContent = "Stop music";
+});
+$("music-close").addEventListener("click", () => {
+  closeMusic();
+  musicButton.focus({ preventScroll: true });
+});
+
+// Scroll reveals start only when supported, keeping all content available without animation.
+function initScrollReveals() {
+  if (reducedMotion.matches || !("IntersectionObserver" in window)) return;
+  const elements = document.querySelectorAll(".section-intro, .letter-wrap, .section-heading, .memory-card, .gallery-footer, .wish-intro, .wish-lock, .wish-visual, .writing-section > .eyebrow, .writing-section > h2, .writing-section > p, .reading-card, .finale > h2, .finale-lock, .finale > [data-birthday-unlock]");
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("revealed");
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: .12 });
+  elements.forEach((element, index) => {
+    element.classList.add("scroll-reveal");
+    element.style.setProperty("--reveal-delay", `${(index % 3) * 90}ms`);
+    observer.observe(element);
+  });
+}
+initScrollReveals();
+
+function updateScrollProgress() {
+  const root = document.documentElement;
+  const total = root.scrollHeight - root.clientHeight;
+  $("scroll-progress").style.transform = `scaleX(${total > 0 ? root.scrollTop / total : 0})`;
+}
+window.addEventListener("scroll", updateScrollProgress, { passive: true });
+window.addEventListener("resize", updateScrollProgress);
+updateScrollProgress();
