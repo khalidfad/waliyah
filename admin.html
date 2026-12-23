@@ -9,8 +9,8 @@
   <title>Wally · Guestbook organizer</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css">
-  <script src="admin.js" defer></script>
+  <link rel="stylesheet" href="admin.css?v=2">
+  <script src="admin.js?v=2" defer></script>
 </head>
 <body class="admin-body">
   <header class="admin-header">
@@ -31,7 +31,7 @@
       <form class="admin-login-form" id="admin-login-form">
         <p class="eyebrow"><span class="tiny-star">✦</span> PRIVATE ORGANIZER ACCESS</p>
         <h2 id="admin-login-title">Welcome back.</h2>
-        <p>Sign in to see guest signatures and all the messages written for Waliyah.</p>
+        <p>Sign in to see guest signatures, messages and private gift suggestions for Waliyah.</p>
         <label for="admin-password">Organizer password</label>
         <div class="admin-password-field">
           <input type="password" id="admin-password" autocomplete="current-password" maxlength="256" required placeholder="Enter your password">
@@ -80,6 +80,20 @@
             <tbody id="admin-entries"></tbody>
           </table>
           <div id="admin-empty" class="admin-empty"><span aria-hidden="true">♡</span><strong>No entries yet.</strong><p>Guest signatures and heartfelt messages will appear here as they arrive.</p></div>
+        </div>
+      </section>
+
+      <section class="admin-list admin-suggestions" aria-labelledby="admin-suggestions-title">
+        <div class="admin-list-head">
+          <div><h2 id="admin-suggestions-title">Gift suggestions</h2><p id="admin-suggestions-count">0 suggestions</p></div>
+          <a class="text-button" href="wishlist.html#suggest-gift">Open suggestion form ↗</a>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table admin-suggestion-table">
+            <thead><tr><th scope="col">Suggested by</th><th scope="col">Gift idea</th><th scope="col">Price, link &amp; note</th><th scope="col">Received</th></tr></thead>
+            <tbody id="admin-suggestion-entries"></tbody>
+          </table>
+          <div id="admin-suggestions-empty" class="admin-empty"><span aria-hidden="true">♡</span><strong>No suggestions yet.</strong><p>Gift ideas submitted through the wishlist will appear here.</p></div>
         </div>
       </section>
     </section>

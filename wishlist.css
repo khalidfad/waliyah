@@ -60,3 +60,45 @@
 .wishlist-market{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:650;color:var(--muted)}
 .wishlist-market select{font:inherit;border:1px solid #bbbfa9;border-radius:4px;background:var(--cream);padding:7px 8px;color:var(--green)}
 @media(max-width:600px){.wishlist-tools{width:100%;justify-content:space-between}.wishlist-market select{font-size:12px}}
+
+.wishlist-jump-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wishlist-jump-secondary{color:var(--green);border:1px solid var(--green);background:transparent}
+.wishlist-jump-secondary:hover{background:#e8e9d9}
+.nigeria-list{background:#f3eadc;border-top:1px solid #dfd3c1}
+.nigeria-list .wishlist-card{border-color:#dbcfbc}
+.nigeria-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nigeria-card .wishlist-preview{height:clamp(205px,20vw,255px)}
+.nigeria-card h3{font-size:clamp(23px,2.1vw,31px)}
+.nigeria-price{font-size:19px;font-weight:750;color:var(--green);margin:3px 0 10px;line-height:1.2;font-variant-numeric:tabular-nums}
+.nigeria-free-gift{display:flex;align-items:center;gap:18px;max-width:1280px;margin:25px auto 0;padding:18px 23px;border:1px solid #d9cbb5;background:var(--cream)}
+.nigeria-free-gift>span{font-size:36px;font-family:var(--serif);color:var(--rose);line-height:1}
+.nigeria-free-gift h3{font-size:24px;margin:0;line-height:1.15}
+.nigeria-free-gift p{font-size:13px;color:var(--muted);margin:5px 0 0}
+.nigeria-free-gift .text-button{margin-left:auto;white-space:nowrap}
+@media(max-width:1100px){.nigeria-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.nigeria-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.nigeria-grid{grid-template-columns:1fr}.nigeria-card .wishlist-preview{height:235px}.nigeria-card h3{font-size:29px}.nigeria-free-gift{flex-wrap:wrap;gap:12px;padding:16px}.nigeria-free-gift>div{flex:1;min-width:200px}.nigeria-free-gift .text-button{margin-left:0}.wishlist-jump-links .button{font-size:12px;padding:12px 14px}}
+
+.wishlist-suggest-link{flex-basis:100%;margin-top:3px;width:fit-content}
+.wishlist-suggestion{padding:60px 6%;background:#eddfda;border-top:1px solid #d9c6bf;scroll-margin-top:16px}
+.wishlist-suggestion-inner{max-width:1280px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:7%;align-items:center}
+.wishlist-suggestion-copy h2{font-size:clamp(44px,5.8vw,76px);margin:0 0 20px}
+.wishlist-suggestion-copy>p:not(.eyebrow){max-width:440px;color:var(--muted);font-size:16px;line-height:1.7}
+.wishlist-suggestion-copy .wishlist-suggestion-private{font-size:12px;font-weight:650;color:var(--green);margin-top:24px}
+.wishlist-suggestion-private span{color:var(--rose);margin-right:5px}
+.wishlist-suggestion-form{background:var(--cream);border:1px solid #d9c6bf;padding:clamp(20px,3vw,32px);box-shadow:0 9px 30px #29382c10;min-width:0}
+.wishlist-suggestion-form fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:14px}
+.wishlist-suggestion-form legend{font-family:var(--serif);font-size:33px;letter-spacing:-.035em;line-height:1.15;padding:0 0 15px}
+.wishlist-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wishlist-suggestion-form label{display:block;font-size:12px;font-weight:650;color:var(--ink);min-width:0}
+.wishlist-suggestion-form label>span{color:var(--muted);font-weight:400}
+.wishlist-suggestion-form input,.wishlist-suggestion-form textarea{display:block;width:100%;min-width:0;margin-top:5px;padding:10px 12px;border:1px solid var(--border);border-radius:3px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;font-weight:400;line-height:1.5}
+.wishlist-suggestion-form textarea{resize:vertical;min-height:83px}
+.wishlist-suggestion-form input:focus-visible,.wishlist-suggestion-form textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.wishlist-suggestion-form .button{justify-self:start}
+.wishlist-suggestion-form fieldset:disabled{opacity:.75}
+.wishlist-suggestion-status{font-size:13px;margin:0;color:var(--green);font-weight:600;line-height:1.5}
+.wishlist-suggestion-status:not(:empty){margin-top:13px}
+.wishlist-suggestion-status[data-state=error]{color:var(--rose)}
+@media(max-width:760px){.wishlist-suggestion{padding:45px 6%}.wishlist-suggestion-inner{grid-template-columns:1fr;gap:20px}.wishlist-suggestion-copy h2{font-size:clamp(40px,10vw,60px)}.wishlist-suggestion-copy .wishlist-suggestion-private{margin:15px 0 0}}
+@media(max-width:440px){.wishlist-form-row{grid-template-columns:1fr;gap:14px}}

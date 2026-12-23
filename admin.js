@@ -111,6 +111,52 @@
     $("admin-export").disabled = filtered.length === 0;
   }
 
+  function renderSuggestions(suggestions) {
+    const entries = Array.isArray(suggestions) ? suggestions : [];
+    const rows = document.createDocumentFragment();
+    for (const suggestion of entries) {
+      const row = document.createElement("tr");
+      const name = document.createElement("strong");
+      name.textContent = suggestion.name;
+      namedCell(row, "").append(name);
+      const gift = document.createElement("strong");
+      gift.textContent = suggestion.gift;
+      namedCell(row, "").append(gift);
+      const details = namedCell(row, "");
+      if (suggestion.budget) {
+        const price = document.createElement("p");
+        price.className = "admin-suggestion-price";
+        price.textContent = suggestion.budget;
+        details.append(price);
+      }
+      if (suggestion.link) {
+        try {
+          const url = new URL(suggestion.link);
+          if (["http:", "https:"].includes(url.protocol) && !url.username && !url.password) {
+            const link = document.createElement("a");
+            link.className = "admin-suggestion-link";
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "View suggested item ↗";
+            details.append(link);
+          }
+        } catch { /* Older or invalid links are never opened. */ }
+      }
+      if (suggestion.note) {
+        const note = document.createElement("p");
+        note.textContent = suggestion.note;
+        details.append(note);
+      }
+      if (!details.hasChildNodes()) details.textContent = "—";
+      namedCell(row, formattedDate(suggestion.createdAt));
+      rows.append(row);
+    }
+    $("admin-suggestion-entries").replaceChildren(rows);
+    $("admin-suggestions-empty").hidden = entries.length !== 0;
+    $("admin-suggestions-count").textContent = `${entries.length} ${entries.length === 1 ? "suggestion" : "suggestions"}`;
+  }
+
   function renderBook(data) {
     messages = data.messages;
     $("stat-total").textContent = String(messages.length);
@@ -123,6 +169,7 @@
       : "The birthday book is sealed to visitors until December 29. You have private early access.";
     $("admin-last-updated").textContent = "Updated " + formattedDate(new Date());
     renderEntries();
+    renderSuggestions(data.suggestions);
   }
 
   function logout(message = "") {
@@ -132,6 +179,7 @@
     messages = [];
     filtered = [];
     $("admin-entries").replaceChildren();
+    renderSuggestions([]);
     $("admin-dashboard").hidden = true;
     $("admin-login").hidden = false;
     $("admin-logout").hidden = true;
@@ -242,6 +290,7 @@
     filtered = [];
     epoch++;
     $("admin-entries").replaceChildren();
+    renderSuggestions([]);
     $("admin-dashboard").hidden = true;
     $("admin-login").hidden = false;
     $("admin-logout").hidden = true;

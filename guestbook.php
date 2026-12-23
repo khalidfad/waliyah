@@ -70,6 +70,44 @@ function readPostcard(): array
     ];
 }
 
+function optionalText($value, int $maximum, string $label): string
+{
+    return $value === null || (is_string($value) && trim($value) === '')
+        ? '' : cleanText($value, $maximum, $label);
+}
+
+function readSuggestion(): array
+{
+    if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) {
+        throw new InvalidArgumentException('Please submit your suggestion through the wishlist.');
+    }
+    $raw = file_get_contents('php://input', false, null, 0, 8193);
+    if ($raw === false || strlen($raw) > 8192) {
+        throw new InvalidArgumentException('The suggestion is too long.');
+    }
+    $input = json_decode($raw, true);
+    if (!is_array($input) || !is_string($input['requestId'] ?? null) || !preg_match('/^[a-f0-9]{32}$/D', $input['requestId'])) {
+        throw new InvalidArgumentException('Please reload the wishlist and try again.');
+    }
+    $link = optionalText($input['link'] ?? null, 500, 'Shopping link');
+    if ($link !== '') {
+        $parts = parse_url($link);
+        if ($parts === false || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) ||
+            empty($parts['host']) || isset($parts['user']) || isset($parts['pass']) || filter_var($link, FILTER_VALIDATE_URL) === false) {
+            throw new InvalidArgumentException('Enter a valid shopping link beginning with https:// or http://.');
+        }
+    }
+    return [
+        'id' => $input['requestId'],
+        'name' => cleanText($input['name'] ?? null, 60, 'Your name'),
+        'gift' => cleanText($input['gift'] ?? null, 120, 'Gift idea'),
+        'budget' => optionalText($input['budget'] ?? null, 60, 'Estimated price'),
+        'link' => $link,
+        'note' => optionalText($input['note'] ?? null, 500, 'Your note'),
+        'createdAt' => gmdate('c')
+    ];
+}
+
 function readBook(string $file): array
 {
     if (!is_file($file)) {
@@ -135,6 +173,7 @@ function requireGuestbookAdmin(): void
 
 $method = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 $adminView = isset($_GET['view']) && $_GET['view'] === 'admin';
+$suggestionView = isset($_GET['view']) && $_GET['view'] === 'suggestions';
 if (!in_array($method, ['GET', 'POST'], true)) {
     header('Allow: GET, POST');
     sendJson(['error' => 'Method not supported.'], 405);
@@ -148,8 +187,12 @@ if ($adminView) {
     requireGuestbookAdmin();
 }
 
+if ($suggestionView && $method === 'GET') {
+    sendJson(['suggestionsAvailable' => true]);
+}
+
 try {
-    $postcard = $method === 'POST' ? readPostcard() : null;
+    $postcard = $method === 'POST' ? ($suggestionView ? readSuggestion() : readPostcard()) : null;
 } catch (InvalidArgumentException $error) {
     sendJson(['error' => $error->getMessage()], 400);
 }
@@ -165,7 +208,7 @@ try {
         throw new RuntimeException('Unable to lock guestbook.');
     }
 
-    $file = $directory . '/messages.php';
+    $file = $directory . ($suggestionView ? '/suggestions.php' : '/messages.php');
     $messages = readBook($file);
     if ($postcard !== null) {
         $duplicate = false;
@@ -183,7 +226,7 @@ try {
     }
 
     $opened = time() >= strtotime(BOOK_OPEN_AT);
-    $response = [
+    $response = $suggestionView ? ['saved' => true] : [
         'count' => count($messages),
         'unlocked' => $opened,
         'opensAt' => BOOK_OPEN_AT,
@@ -191,6 +234,7 @@ try {
     ];
     if ($adminView) {
         $response['admin'] = true;
+        $response['suggestions'] = array_reverse(readBook($directory . '/suggestions.php'));
     }
     if ($postcard !== null) {
         $response['saved'] = true;

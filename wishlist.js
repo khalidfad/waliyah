@@ -1,6 +1,6 @@
 (() => {
-  const buttons = document.querySelectorAll("[data-filter]");
-  const cards = document.querySelectorAll(".wishlist-card");
+  const buttons = document.querySelectorAll("#gifts [data-filter]");
+  const cards = document.querySelectorAll("#gifts .wishlist-card");
   const count = document.getElementById("wishlist-count");
 
   const marketplaces = {
@@ -10,7 +10,7 @@
     de: { domain: "www.amazon.de", label: "Amazon Germany" }
   };
   const market = document.getElementById("wishlist-market");
-  const links = document.querySelectorAll(".wishlist-shop");
+  const links = document.querySelectorAll("#gifts .wishlist-shop");
   const originalSearches = Array.from(links, link => new URL(link.href).searchParams.get("k"));
 
   function changeMarketplace() {
@@ -54,6 +54,22 @@
   });
   previewDialog.addEventListener("close", () => activePreview?.focus());
 
+  const budgetButtons = document.querySelectorAll("[data-budget]");
+  const budgetCards = document.querySelectorAll("#nigeria-grid .wishlist-card");
+  const budgetCount = document.getElementById("nigeria-count");
+  budgetButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      const limit = button.dataset.budget === "all" ? Infinity : Number(button.dataset.budget);
+      budgetButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      let visible = 0;
+      budgetCards.forEach(card => {
+        card.hidden = Number(card.dataset.nairaPrice) > limit;
+        if (!card.hidden) visible++;
+      });
+      budgetCount.textContent = `${visible} gift ${visible === 1 ? "idea" : "ideas"}`;
+    });
+  });
+
   buttons.forEach(button => {
     button.addEventListener("click", () => {
       const filter = button.dataset.filter;
@@ -65,5 +81,70 @@
       });
       count.textContent = `${visible} gift ${visible === 1 ? "idea" : "ideas"}`;
     });
+  });
+
+  const suggestionForm = document.getElementById("gift-suggestion-form");
+  const suggestionFields = document.getElementById("gift-suggestion-fields");
+  const suggestionSubmit = document.getElementById("gift-suggestion-submit");
+  const suggestionStatus = document.getElementById("gift-suggestion-status");
+  let pendingSuggestion;
+  let suggestionEndpoint;
+
+  function setSuggestionStatus(message, state = "") {
+    suggestionStatus.textContent = message;
+    suggestionStatus.dataset.state = state;
+  }
+
+  async function findSuggestionEndpoint() {
+    if (suggestionEndpoint) return suggestionEndpoint;
+    for (const path of ["api/guestbook?view=suggestions", "guestbook.php?view=suggestions"]) {
+      try {
+        const response = await fetch(path, { cache: "no-store", credentials: "same-origin" });
+        const result = await response.json();
+        if (response.ok && result.suggestionsAvailable === true) {
+          suggestionEndpoint = path;
+          return path;
+        }
+      } catch {
+        // The other route may be available on this hosting platform.
+      }
+    }
+    throw new Error("Gift suggestions are temporarily unavailable. Please try again.");
+  }
+
+  suggestionForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (suggestionFields.disabled) return;
+    const input = Object.fromEntries([...new FormData(suggestionForm)].map(([key, value]) => [key, value.trim()]));
+    if (!input.name || !input.gift) {
+      setSuggestionStatus("Please add your name and gift idea.", "error");
+      return;
+    }
+    const fingerprint = JSON.stringify(input);
+    if (!pendingSuggestion || pendingSuggestion.fingerprint !== fingerprint) {
+      const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+      pendingSuggestion = { fingerprint, payload: { ...input, requestId } };
+    }
+    suggestionFields.disabled = true;
+    suggestionSubmit.textContent = "Sending your idea…";
+    setSuggestionStatus("");
+    try {
+      const endpoint = await findSuggestionEndpoint();
+      const response = await fetch(endpoint, {
+        method: "POST", cache: "no-store", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pendingSuggestion.payload)
+      });
+      const result = await response.json();
+      if (!response.ok || result.saved !== true) throw new Error(result.error || "We couldn't confirm your suggestion was saved. Please try again.");
+      pendingSuggestion = null;
+      suggestionForm.reset();
+      setSuggestionStatus("Your little gift idea has been sent to the organizer. Thank you! ♡", "success");
+    } catch (error) {
+      setSuggestionStatus(error.message || "Your suggestion could not be saved. Please try again.", "error");
+    } finally {
+      suggestionFields.disabled = false;
+      suggestionSubmit.textContent = "Send my gift idea ↗";
+    }
   });
 })();
