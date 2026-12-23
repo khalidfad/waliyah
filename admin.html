@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#29382c">
+  <title>Wally · Guestbook organizer</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <a class="brand" href="./"><span class="brand-mark">✳</span> Wally<span class="brand-dot">.</span></a>
+    <span class="admin-header-label">GUESTBOOK ORGANIZER</span>
+    <button type="button" class="small-button" id="admin-logout" hidden>Sign out ↗</button>
+    <a class="text-button" href="./" id="admin-site-link">View birthday site ↗</a>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-login" id="admin-login" aria-labelledby="admin-login-title">
+      <div class="admin-login-cover">
+        <div class="admin-cover-mark" aria-hidden="true">♡</div>
+        <p>WALLY'S BIRTHDAY KEEPSAKE</p>
+        <h1>Every little<br><em>word of love.</em></h1>
+        <span>December 29 · Chapter 34</span>
+      </div>
+      <form class="admin-login-form" id="admin-login-form">
+        <p class="eyebrow"><span class="tiny-star">✦</span> PRIVATE ORGANIZER ACCESS</p>
+        <h2 id="admin-login-title">Welcome back.</h2>
+        <p>Sign in to see guest signatures and all the messages written for Waliyah.</p>
+        <label for="admin-password">Organizer password</label>
+        <div class="admin-password-field">
+          <input type="password" id="admin-password" autocomplete="current-password" maxlength="256" required placeholder="Enter your password">
+          <button type="button" id="admin-show-password" aria-pressed="false">Show</button>
+        </div>
+        <button type="submit" class="button primary" id="admin-login-button">Open the guestbook <span aria-hidden="true">↗</span></button>
+        <p class="admin-notice" id="admin-login-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="admin-dashboard" id="admin-dashboard" hidden aria-labelledby="dashboard-title">
+      <div class="admin-title-row">
+        <div>
+          <p class="eyebrow"><span class="tiny-star">✦</span> 29 DECEMBER 2026 · ORGANIZER VIEW</p>
+          <h1 id="dashboard-title">The guestbook.</h1>
+          <p id="admin-book-state">Your private overview of the celebration.</p>
+        </div>
+        <div class="admin-top-actions">
+          <button type="button" class="small-button" id="admin-refresh">Refresh ↻</button>
+          <button type="button" class="button primary" id="admin-export">Export CSV ↓</button>
+        </div>
+      </div>
+
+      <div class="admin-metrics" aria-label="Guestbook totals">
+        <div class="admin-metric featured"><span>Total entries</span><strong id="stat-total">0</strong><small>All signatures and messages</small></div>
+        <div class="admin-metric"><span>Guest signatures</span><strong id="stat-guests">0</strong><small>Visitors who signed in</small></div>
+        <div class="admin-metric"><span>Birthday wishes</span><strong id="stat-wishes">0</strong><small>Words of celebration</small></div>
+        <div class="admin-metric"><span>Duas</span><strong id="stat-duas">0</strong><small>Prayers and blessings</small></div>
+        <div class="admin-metric"><span>Memories</span><strong id="stat-memories">0</strong><small>Shared moments</small></div>
+      </div>
+
+      <section class="admin-list" aria-label="Guestbook entries">
+        <div class="admin-list-head">
+          <div><h2>All guests &amp; well-wishers</h2><p id="admin-list-count">0 entries</p></div>
+          <p id="admin-last-updated" class="admin-last-updated"></p>
+        </div>
+        <div class="admin-filters">
+          <label class="admin-search"><span>Search names or messages</span><input type="search" id="admin-search" placeholder="Search the guestbook…"></label>
+          <label><span>Entry type</span><select id="admin-kind"><option value="all">All entries</option><option value="guest">Guest signatures</option><option value="wish">Birthday wishes</option><option value="dua">Duas</option><option value="memory">Memories</option></select></label>
+          <label><span>Order</span><select id="admin-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></label>
+        </div>
+        <p id="admin-update-status" class="admin-notice" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th scope="col">Guest</th><th scope="col">Entry type</th><th scope="col">Message</th><th scope="col">Received</th></tr></thead>
+            <tbody id="admin-entries"></tbody>
+          </table>
+          <div id="admin-empty" class="admin-empty"><span aria-hidden="true">♡</span><strong>No entries yet.</strong><p>Guest signatures and heartfelt messages will appear here as they arrive.</p></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <footer class="admin-footer">Waliyah’s birthday guestbook · Private organizer page</footer>
+</body>
+</html>

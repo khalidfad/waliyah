@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script src="guestbook.js" defer></script>
 </head>
 <body>
   <canvas id="confetti" aria-hidden="true"></canvas>
@@ -22,6 +23,7 @@
       <a href="#letter">The letter</a>
       <a href="#memories">Memories</a>
       <a href="#wishes">34 wishes</a>
+      <a href="#guestbook">Guestbook</a>
     </nav>
     <button class="small-button music-toggle" id="music-button" type="button" aria-expanded="false" aria-controls="music-panel"><span class="music-note" aria-hidden="true">♫</span><span id="music-label">Play Labyrinth</span></button>
   </header>
@@ -36,6 +38,7 @@
           <a href="#today" class="button primary" id="hero-cta"><span id="letter-cta">Enter today’s world</span> <span aria-hidden="true">↗</span></a>
           <button class="text-button" id="celebrate" type="button">A little magic <span aria-hidden="true">✧</span></button>
         </div>
+        <a href="#guestbook" class="guest-hero-link"><span aria-hidden="true">♡</span> Friends and well-wishers, leave a special note <span aria-hidden="true">↗</span></a>
         <div class="countdown-block" aria-label="Birthday countdown">
           <p class="countdown-caption" id="countdown-caption"><span class="live-dot"></span> Birthday surprises unlock at midnight</p>
           <p class="unlock-announcement" id="unlock-announcement" role="status" hidden>Your surprises are ready! ✦</p>
@@ -166,6 +169,61 @@
         <a class="reading-card" href="https://waliyahuzamot.substack.com/p/again-i-smiled" target="_blank" rel="noopener noreferrer"><span>POETRY & REFLECTION</span><strong>Again, I Smiled</strong><span class="reading-arrow">↗</span></a>
       </div>
       <a class="text-button" href="https://waliyahuzamot.substack.com/" target="_blank" rel="noopener noreferrer">Visit Wally’s Substack ↗</a>
+    </section>
+
+    <section class="section guestbook-section" id="guestbook" aria-labelledby="guestbook-title">
+      <div class="guest-heading">
+        <div><p class="eyebrow"><span class="tiny-star">♡</span> FOR FRIENDS, FAMILY &amp; WELL-WISHERS</p><h2 id="guestbook-title">A little <em>love from everyone.</em></h2></div>
+        <p>Help us fill Waliyah’s birthday with beautiful words. Sign her book or leave a wish, a dua, or a favourite memory.</p>
+      </div>
+
+      <div class="guest-layout">
+        <form id="guest-form" class="guest-form" method="post" action="guestbook.php">
+          <div class="guest-form-top"><span class="guest-postmark" aria-hidden="true">♡</span><div><span class="guest-kicker">A PERSONAL BIRTHDAY POSTCARD</span><h3>Dear Wally,</h3></div></div>
+          <label for="guest-name">Your name <span>(or initials)</span></label>
+          <input id="guest-name" name="name" type="text" autocomplete="name" maxlength="60" required placeholder="How should Wally know you?">
+          <fieldset class="guest-kind">
+            <legend>What are you sending?</legend>
+            <label><input type="radio" name="kind" value="wish" checked><span>♡ Birthday wish</span></label>
+            <label><input type="radio" name="kind" value="dua"><span>✧ Dua</span></label>
+            <label><input type="radio" name="kind" value="memory"><span>✎ Memory</span></label>
+            <label><input type="radio" name="kind" value="guest"><span>✦ Just signing</span></label>
+          </fieldset>
+          <label for="guest-message" id="guest-message-label">Your message</label>
+          <textarea id="guest-message" name="message" maxlength="500" rows="5" required placeholder="May this new chapter bring you…"></textarea>
+          <div class="guest-meta"><span>Signatures and messages are shared with visitors when the book opens on December 29 (00:00 UTC).</span><span id="guest-character-count">0 / 500</span></div>
+          <div class="guest-form-actions">
+            <button type="submit" class="button primary guest-submit" id="guest-submit">Send your postcard <span aria-hidden="true">↗</span></button>
+            <button type="button" id="guest-download" class="text-button">Download as a card ↓</button>
+          </div>
+          <p class="guest-form-status" id="guest-form-status" role="status" aria-live="polite"></p>
+          <noscript><p>Enable JavaScript to send a birthday postcard.</p></noscript>
+        </form>
+
+        <div class="guest-book" id="guest-book">
+          <div class="guest-book-cover">
+            <div class="guest-book-spine" aria-hidden="true"></div>
+            <div class="guest-book-decoration" aria-hidden="true">✦</div>
+            <p class="guest-kicker">WALLY'S KEEPSAKE</p>
+            <h3>The birthday<br><em>guestbook.</em></h3>
+            <span class="guest-book-heart" aria-hidden="true">♡</span>
+            <div class="guest-book-count" aria-live="polite"><strong id="guest-total">—</strong><span id="guest-count-label">entries collected</span></div>
+            <p class="guest-book-state" id="guest-book-state">Checking the birthday book…</p>
+          </div>
+          <div class="guest-share">
+            <div><strong>Invite someone to celebrate.</strong><p>Send the link to another person who cares about Wally.</p></div>
+            <button class="text-button" type="button" id="guest-share">Share the link ↗</button>
+            <p id="guest-share-status" class="guest-form-status" role="status"></p>
+            <input id="guest-share-url" aria-label="Celebration link" type="url" readonly hidden>
+          </div>
+        </div>
+      </div>
+
+      <div class="guest-wall" id="guest-wall" hidden>
+        <div class="guest-wall-heading"><div><p class="eyebrow"><span class="tiny-star">✦</span> FROM HER PEOPLE</p><h3>Little notes, <em>big love.</em></h3></div><button class="text-button" type="button" id="guest-refresh">Refresh ↻</button></div>
+        <p id="guest-empty">Be the first to sign Wally’s birthday book.</p>
+        <div class="guest-wall-grid" id="guest-wall-grid"></div>
+      </div>
     </section>
 
     <section class="finale" id="cake">
