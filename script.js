@@ -358,7 +358,7 @@ $("music-close").addEventListener("click", () => {
 // Scroll reveals start only when supported, keeping all content available without animation.
 function initScrollReveals() {
   if (reducedMotion.matches || !("IntersectionObserver" in window)) return;
-  const elements = document.querySelectorAll(".daily-intro, .daily-gift, .section-intro, .letter-wrap, .section-heading, .memory-card, .gallery-footer, .wish-intro, .wish-lock, .wish-visual, .writing-section > .eyebrow, .writing-section > h2, .writing-section > p, .reading-card, .finale > h2, .finale-lock, .finale > [data-birthday-unlock]");
+  const elements = document.querySelectorAll(".daily-intro, .experience-stage, .daily-gift, .section-intro, .letter-wrap, .section-heading, .memory-card, .gallery-footer, .wish-intro, .wish-lock, .wish-visual, .writing-section > .eyebrow, .writing-section > h2, .writing-section > p, .reading-card, .finale > h2, .finale-lock, .finale > [data-birthday-unlock]");
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -512,9 +512,10 @@ function updateDailyChapter() {
   $("daily-reveal").hidden = false;
   $("daily-reveal").setAttribute("aria-expanded", "false");
   $("daily-gift").classList.remove("gift-open");
+  resetExperience(index);
   $("next-chapter").textContent = chapter.next;
   $("hero-cta").href = index === 7 ? "#letter" : "#today";
-  $("letter-cta").textContent = index === 7 ? "Open your birthday letter" : "Open today’s surprise";
+  $("letter-cta").textContent = index === 7 ? "Open your birthday letter" : "Enter today’s world";
 
   const trail = $("day-trail");
   trail.replaceChildren();
@@ -533,7 +534,7 @@ function updateDailyChapter() {
   }
 }
 
-$("daily-reveal").addEventListener("click", () => {
+function revealDailyGift() {
   updateDailyChapter();
   if (dailyRevealed) return;
   dailyRevealed = true;
@@ -548,6 +549,55 @@ $("daily-reveal").addEventListener("click", () => {
   $("daily-answer").focus({ preventScroll: true });
   confetti(55);
   playChime();
+}
+$("daily-reveal").addEventListener("click", revealDailyGift);
+
+const experienceDays = [
+  { title: "Into the Labyrinth", item: "light", instruction: "Find three glowing lights around the mysterious gateway." },
+  { title: "The Moon Garden", item: "star", instruction: "Collect three little stars orbiting the moon." },
+  { title: "A Pocket of Sunshine", item: "sunbeam", instruction: "Gather three glowing sunbeams from the garden." },
+  { title: "The Unwritten Page", item: "page", instruction: "Catch three floating pages of your unwritten story." },
+  { title: "A Heart Full of Magic", item: "heart", instruction: "Find three little hearts in the rose-gold universe." },
+  { title: "Ocean of Duas", item: "pearl", instruction: "Gather three luminous pearls in the sea of wishes." },
+  { title: "The Final Door", item: "seal", instruction: "Collect the three glowing seals around the gift." },
+  { title: "Chapter 34", item: "spark", instruction: "Catch three birthday sparks to light up the celebration." }
+];
+
+let experienceController;
+let experienceProgress = 0;
+
+function resetExperience(index) {
+  experienceProgress = 0;
+  const day = experienceDays[index];
+  $("experience-name").textContent = day.title;
+  $("experience-kicker").textContent = `${22 + index} DECEMBER · INTERACTIVE WORLD`;
+  $("experience-instructions").textContent = day.instruction;
+  $("experience-count").textContent = "0 / 3";
+  $("experience-collect").disabled = false;
+  $("experience-collect").textContent = `Collect a ${day.item} ✧`;
+  $("experience-status").textContent = "";
+  experienceController?.setDay(index);
+}
+
+function recordCollect() {
+  if (experienceProgress >= 3) return;
+  experienceProgress++;
+  const item = experienceDays[activeChapter].item;
+  $("experience-count").textContent = `${experienceProgress} / 3`;
+  $("experience-status").textContent = experienceProgress === 3 ? "You found them all! Your daily surprise is ready." : `A ${item} found! Keep exploring.`;
+  playChime();
+  if (experienceProgress === 3) {
+    $("experience-collect").textContent = "World complete ✦";
+    $("experience-collect").disabled = true;
+    revealDailyGift();
+    $("daily-gift").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "nearest" });
+  }
+}
+
+$("experience-collect").addEventListener("click", () => {
+  updateDailyChapter();
+  if (experienceController) experienceController.collectNext();
+  else recordCollect();
 });
 
 if (updateCountdown()) {
@@ -555,3 +605,13 @@ if (updateCountdown()) {
     if (!updateCountdown()) clearInterval(timer);
   }, 1000);
 }
+
+// Keep the daily activity available even when a device cannot initialize WebGL.
+import("./experience.js").then(({ mountExperience }) => {
+  experienceController = mountExperience($("experience-view"), recordCollect);
+  if (!experienceController) return;
+  $("experience-placeholder").hidden = true;
+  experienceController.setDay(activeChapter, experienceProgress);
+}).catch(() => {
+  $("experience-status").textContent = "Tap the collect button to explore today’s world.";
+});
